@@ -1,0 +1,168 @@
+classDiagram
+    %% Основные интерфейсы
+    class IUser {
+        <<interface>>
+        +int Id
+        +string Name
+        +string Email
+        +Authenticate() bool
+        +GetInfo() string
+    }
+
+    %% Наследование от интерфейса
+    class Patient {
+        -DateTime DateOfBirth
+        -string Address
+        -string BloodType
+        +BookAppointment()
+        +ViewHistory()
+        +UpdateData()
+    }
+
+    class Doctor {
+        -string Specialization
+        -string LicenseNo
+        -Schedule Schedule
+        +PrescribeTreatment()
+        +WritePrescription()
+        +UpdateSchedule()
+    }
+
+    class Nurse {
+        -string Department
+        -string Shift
+        +AssistDoctor()
+        +AdministerMedicine()
+        +TakeVitals()
+    }
+
+    class Administrator {
+        -int AccessLevel
+        +ManageUsers()
+        +GenerateReports()
+        +ConfigureSystem()
+    }
+
+    class Pharmacist {
+        -string License
+        -int Experience
+        +PrepareMedicine()
+        +CheckInventory()
+        +OrderMedicines()
+    }
+
+    %% Связи между классами
+    class Appointment {
+        -int AppointmentId
+        -DateTime Date
+        -TimeSpan Time
+        -AppointmentStatus Status
+        +Create()
+        +Cancel()
+        +Reschedule()
+        +Complete()
+    }
+
+    class MedicalRecord {
+        -int RecordId
+        -Patient Patient
+        -DateTime CreatedDate
+        +AddVisit(Visit)
+        +UpdateDiagnosis(string)
+        +AddTestResult(MedicalTest)
+        +GetFullHistory() List~Visit~
+    }
+
+    class Visit {
+        -int VisitId
+        -DateTime Date
+        -string Symptoms
+        -string Diagnosis
+        +AddSymptom(string)
+        +SetDiagnosis(string)
+        +AddPrescription(Prescription)
+        +CompleteVisit()
+    }
+
+    class Prescription {
+        -int PrescriptionId
+        -Medicine Medicine
+        -string Dosage
+        -string Frequency
+        +Create()
+        +Update()
+        +Cancel()
+        +Dispense() bool
+    }
+
+    class Medicine {
+        -int MedicineId
+        -string Name
+        -string GenericName
+        -DateTime ExpiryDate
+        -int StockQuantity
+        +Order(int)
+        +Dispense(int) bool
+        +Restock(int)
+        +CheckExpiry() bool
+    }
+
+    %% Singleton для управления инвентарем
+    class PharmacyInventory {
+        -static instance
+        -Dictionary~int, Medicine~ Medicines
+        +GetInstance() PharmacyInventory
+        +AddMedicine(Medicine)
+        +RemoveMedicine(int)
+        +CheckStock(int) int
+        +ProcessOrder(Prescription) bool
+        +GenerateStockReport() Report
+    }
+
+    %% Наследование
+    IUser <|-- Patient
+    IUser <|-- Doctor
+    IUser <|-- Nurse
+    IUser <|-- Administrator
+    IUser <|-- Pharmacist
+
+    %% Ассоциации
+    Patient "1" -- "*" Appointment : записывается на
+    Doctor "1" -- "*" Appointment : проводит
+    Patient "1" -- "1" MedicalRecord : имеет
+    MedicalRecord "1" -- "*" Visit : содержит
+    Visit "1" -- "*" Prescription : включает
+    Doctor "1" -- "*" Prescription : выписывает
+    Prescription "1" -- "1" Medicine : назначает
+    PharmacyInventory "1" -- "*" Medicine : управляет
+
+    %% Агрегация
+    Appointment "*" -- "1" MedicalRecord : добавляется в
+    Patient "*" -- "1" Doctor : лечится у
+
+    %% Композиция
+    MedicalRecord "1" *-- "*" Allergy : содержит
+    MedicalRecord "1" *-- "*" Surgery : содержит
+    MedicalRecord "1" *-- "*" MedicalTest : содержит
+
+    %% Дополнительные классы
+    class Allergy {
+        -int AllergyId
+        -string Allergen
+        -string Reaction
+        -string Severity
+    }
+
+    class Surgery {
+        -int SurgeryId
+        -string ProcedureName
+        -DateTime Date
+        -string Surgeon
+    }
+
+    class MedicalTest {
+        -int TestId
+        -string TestName
+        -DateTime TestDate
+        -string Result
+    }

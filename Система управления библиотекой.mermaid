@@ -1,0 +1,56 @@
+classDiagram
+    class LibrarySystem {
+        -List~Book~ books
+        -List~Reader~ readers
+        -List~Librarian~ librarians
+        -List~Loan~ loans
+        +SearchBooks(string searchTerm) List~Book~
+        +GetAvailableBooks() List~Book~
+        +GetLoanedBooks() List~Book~
+    }
+
+    class Book {
+        -string ISBN
+        -string Title
+        -string Author
+        -bool IsAvailable
+        +MarkAsLoaned()
+        +MarkAsAvailable()
+    }
+
+    class Reader {
+        -int Id
+        -string Name
+        -string Email
+        +BorrowBook(Book, Librarian) bool
+        +ReturnBook(Book) bool
+        +GetActiveLoans() List~Loan~
+    }
+
+    class Librarian {
+        -int Id
+        -string Name
+        -string Position
+        +AddBook() Book
+        +RemoveBook(List~Book~, string)
+        +RegisterReader() Reader
+    }
+
+    class Loan {
+        -int LoanId
+        -Book Book
+        -Reader Reader
+        -Librarian Librarian
+        -DateTime LoanDate
+        -DateTime DueDate
+        +CompleteLoan()
+        +IsOverdue() bool
+        +CalculateFine() decimal
+    }
+
+    Reader "1" -- "*" Loan : имеет
+    Book "1" -- "*" Loan : выдается в
+    Librarian "1" -- "*" Loan : оформляет
+    LibrarySystem "1" -- "*" Book : содержит
+    LibrarySystem "1" -- "*" Reader : обслуживает
+    LibrarySystem "1" -- "*" Librarian : управляет

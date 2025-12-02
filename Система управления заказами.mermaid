@@ -1,0 +1,56 @@
+graph TB
+    subgraph "Система управления заказами"
+        US[UserService]
+        PS[ProductService]
+        OS[OrderService]
+        PMS[PaymentService]
+        NS[NotificationService]
+        
+        DB[(Database)]
+        Cache[(Redis Cache)]
+        Ext[Внешние сервисы]
+        
+        subgraph "Интерфейсы"
+            IUS[IUserService]
+            IPS[IProductService]
+            IOS[IOrderService]
+            IPMS[IPaymentService]
+            INS[INotificationService]
+        end
+    end
+    
+    %% Взаимосвязи интерфейсов
+    US --> IUS
+    PS --> IPS
+    OS --> IOS
+    PMS --> IPMS
+    NS --> INS
+    
+    %% Зависимости между сервисами
+    OS --> IUS
+    OS --> IPS
+    OS --> IPMS
+    PMS --> INS
+    US --> INS
+    
+    %% Зависимости от инфраструктуры
+    US --> DB
+    PS --> DB
+    OS --> DB
+    PMS --> DB
+    PS --> Cache
+    
+    %% Внешние зависимости
+    PMS --> Ext
+    NS --> Ext
+    
+    %% Стилизация
+    classDef service fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef interface fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef storage fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef external fill:#ffebee,stroke:#b71c1c,stroke-width:2px
+    
+    class US,PS,OS,PMS,NS service
+    class IUS,IPS,IOS,IPMS,INS interface
+    class DB,Cache storage
+    class Ext external

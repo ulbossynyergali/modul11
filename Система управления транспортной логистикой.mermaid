@@ -1,0 +1,64 @@
+graph TB
+    subgraph "Система управления транспортной логистикой"
+        UMC[UserManagementComponent]
+        OMC[OrderManagementComponent]
+        RPC[RoutePlanningComponent]
+        TMC[TransportMonitoringComponent]
+        PMC[PaymentManagementComponent]
+        NC[NotificationComponent]
+        API[API Gateway]
+    end
+    
+    subgraph "Внешние системы"
+        MapAPI[Картографический API]
+        PayAPI[Платежный API]
+        GPSSys[GPS система]
+        SMSEmail[SMS/Email сервисы]
+    end
+    
+    subgraph "Интерфейсы"
+        UMAPI[UserManagementAPI]
+        OMAPI[OrderManagementAPI]
+        RPAPI[RoutePlannerAPI]
+        TMAPI[TransportMonitorAPI]
+        PMAPI[PaymentAPI]
+        NAPI[NotificationAPI]
+    end
+    
+    %% Компоненты и их интерфейсы
+    UMC --> UMAPI
+    OMC --> OMAPI
+    RPC --> RPAPI
+    TMC --> TMAPI
+    PMC --> PMAPI
+    NC --> NAPI
+    
+    %% Взаимосвязи между компонентами
+    OMC -.->|требует| UMAPI
+    OMC -.->|требует| RPAPI
+    RPC -.->|требует| MapAPI
+    TMC -.->|требует| GPSSys
+    PMC -.->|требует| PayAPI
+    NC -.->|требует| SMSEmail
+    
+    UMC -.->|требует| NAPI
+    OMC -.->|требует| NAPI
+    PMC -.->|требует| NAPI
+    
+    %% API Gateway связи
+    API -.-> UMAPI
+    API -.-> OMAPI
+    API -.-> RPAPI
+    API -.-> TMAPI
+    API -.-> PMAPI
+    
+    %% Стилизация
+    classDef component fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px
+    classDef interface fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    classDef external fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+    classDef gateway fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    
+    class UMC,OMC,RPC,TMC,PMC,NC component
+    class UMAPI,OMAPI,RPAPI,TMAPI,PMAPI,NAPI interface
+    class MapAPI,PayAPI,GPSSys,SMSEmail external
+    class API gateway
